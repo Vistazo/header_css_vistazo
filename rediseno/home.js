@@ -949,6 +949,126 @@ function initUltimosVideos() {
   }
 })();
 
+/* ── Resultados en vivo (seccionales 2026) ──
+   Inserta el embed de resultados de Quito y Guayaquil justo encima del
+   bloque "Elecciones seccionales". El iframe avisa su alto por postMessage. */
+(function () {
+  const ORIGEN = "https://seccionales-ecuador.vistazo.com";
+  const EMBED_URL = ORIGEN + "/embed/resultados-home.html";
+  const VER_TODO_URL =
+    ORIGEN +
+    "/resultados?utm_source=vistazo.com&utm_medium=home&utm_campaign=seccionales2026";
+
+  const CSS = `
+.vz-res{margin:8px 0 48px;font-family:'Zalando Sans',Arial,sans-serif}
+.vz-res__top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:relative;
+  padding-bottom:15px;margin-bottom:24px;border-bottom:1px solid var(--gray,#d4d4d4)}
+.vz-res__top::after{content:"";position:absolute;left:0;bottom:0;transform:translateY(60%);
+  height:4px;width:30px;background:var(--red,#cc1114)}
+.vz-res__badge{display:inline-flex;align-items:center;gap:8px;background:var(--red,#cc1114);color:#fff;
+  font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:5px 10px 5px 9px;border-radius:3px}
+.vz-res__dot{width:8px;height:8px;border-radius:50%;background:#fff;animation:vzResPulso 1.4s infinite}
+@keyframes vzResPulso{0%{box-shadow:0 0 0 0 rgba(255,255,255,.85)}70%{box-shadow:0 0 0 7px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+.vz-res__titulo{margin:0;font-size:13px;line-height:16px;font-weight:600;text-transform:uppercase;color:#111}
+.vz-res__mas{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;
+  color:var(--red,#cc1114);text-decoration:none;transition:gap .2s ease}
+.vz-res__mas:hover{gap:12px;text-decoration:underline}
+.vz-res__marco{position:relative;max-width:1000px;margin:0 auto;border-radius:6px;overflow:hidden;background:#fff;
+  box-shadow:0 1px 2px rgba(0,0,0,.06),0 10px 30px -12px rgba(0,0,0,.25);transition:box-shadow .3s ease,transform .3s ease}
+.vz-res__marco:hover{box-shadow:0 1px 2px rgba(0,0,0,.06),0 18px 40px -14px rgba(0,0,0,.32);transform:translateY(-2px)}
+.vz-res__marco iframe{display:block;width:100%;height:430px;border:0;overflow:hidden;opacity:0;transition:opacity .45s ease,height .3s ease}
+.vz-res.is-listo .vz-res__marco iframe{opacity:1}
+.vz-res__skel{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;padding:16px;background:#fff;transition:opacity .35s ease}
+.vz-res.is-listo .vz-res__skel{opacity:0;pointer-events:none}
+.vz-res__skel i{display:block;border-radius:4px;background:linear-gradient(90deg,#efede8 25%,#f8f7f4 50%,#efede8 75%);
+  background-size:200% 100%;animation:vzResBrillo 1.2s linear infinite}
+.vz-res__skel i:nth-child(1){height:40px;background:#111;animation:none}
+.vz-res__skel i:nth-child(2){height:30px;width:55%}
+.vz-res__skel i:nth-child(3){flex:1}
+@keyframes vzResBrillo{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.vz-res__nota{max-width:1000px;margin:10px auto 0;font-size:12px;color:#5e5e5e}
+@media (max-width:640px){
+  .vz-res{margin:0 0 36px}
+  .vz-res__mas{margin-left:0;width:100%}
+  .vz-res__marco{border-radius:4px}
+  .vz-res__marco:hover{transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .vz-res__dot,.vz-res__skel i{animation:none}
+  .vz-res__marco,.vz-res__marco iframe{transition:none}
+}`;
+
+  function buscarTituloElecciones() {
+    const enlaces = document.querySelectorAll(
+      '.titulo-patrocinado a[href*="elecciones-seccionales"], .section-title a[href*="elecciones-seccionales"]',
+    );
+    for (const a of enlaces) {
+      const portlet =
+        a.closest(".titulo-patrocinado") ||
+        a.closest(".portlet-boundary") ||
+        a.closest(".section-title");
+      if (portlet) return portlet;
+    }
+    return null;
+  }
+
+  function initResultadosEnVivo() {
+    if (document.getElementById("vz-res-home")) return;
+    const ancla = buscarTituloElecciones();
+    if (!ancla || !ancla.parentNode) return;
+
+    if (!document.getElementById("vz-res-css")) {
+      const style = document.createElement("style");
+      style.id = "vz-res-css";
+      style.textContent = CSS;
+      document.head.appendChild(style);
+    }
+
+    const bloque = document.createElement("section");
+    bloque.className = "vz-res";
+    bloque.setAttribute("aria-label", "Resultados en vivo de las elecciones seccionales");
+    bloque.innerHTML =
+      '<div class="vz-res__top">' +
+      '<span class="vz-res__badge"><span class="vz-res__dot"></span>En vivo</span>' +
+      '<h2 class="vz-res__titulo">Resultados · Alcaldías de Quito y Guayaquil</h2>' +
+      '<a class="vz-res__mas" href="' + VER_TODO_URL + '" target="_blank" rel="noopener">' +
+      "Ver todos los resultados" +
+      '<svg width="5" height="8" viewBox="0 0 5 8" fill="none" aria-hidden="true"><path d="M3.06667 3.76917L0 0.702501L0.7025 0L4.47167 3.76917L0.7025 7.53834L0 6.83584L3.06667 3.76917Z" fill="currentColor"/></svg>' +
+      "</a></div>" +
+      '<div class="vz-res__marco">' +
+      '<div class="vz-res__skel" aria-hidden="true"><i></i><i></i><i></i></div>' +
+      '<iframe id="vz-res-home" src="' + EMBED_URL + '" title="Resultados en vivo: alcaldías de Quito y Guayaquil" scrolling="no" loading="lazy"></iframe>' +
+      "</div>" +
+      '<p class="vz-res__nota">Datos oficiales del CNE. Se actualiza automáticamente.</p>';
+
+    ancla.parentNode.insertBefore(bloque, ancla);
+
+    const iframe = bloque.querySelector("iframe");
+    const listo = () => bloque.classList.add("is-listo");
+    iframe.addEventListener("load", listo);
+    setTimeout(listo, 6000); // por si el load no llega
+
+    if (!window.__vzResHome) {
+      window.__vzResHome = 1;
+      window.addEventListener("message", function (e) {
+        if (e.origin !== ORIGEN) return;
+        const d = e.data;
+        if (d && d.vzRes === "home" && d.alto > 100 && d.alto < 1400) {
+          const f = document.getElementById("vz-res-home");
+          if (f) f.style.height = Math.ceil(d.alto) + "px";
+          listo();
+        }
+      });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initResultadosEnVivo);
+  } else {
+    initResultadosEnVivo();
+  }
+})();
+
 /* ── Init ── */
 setTimeout(() => {
   aperturaRevista();
