@@ -950,10 +950,10 @@ function initUltimosVideos() {
 })();
 
 /* ── Resultados en vivo (seccionales 2026) ──
-   Inserta el embed de resultados de Quito y Guayaquil encima de la fila
-   principal del home (.row.top: bloque-uno + revista). Si no la encuentra,
-   lo pone sobre el bloque "Elecciones seccionales". El iframe avisa su alto
-   por postMessage. */
+   Inserta el embed de resultados de Quito y Guayaquil justo después del
+   banner .banner-seccionales. Respaldos: encima de la fila principal del home
+   (.row.top) o encima del bloque "Elecciones seccionales".
+   El iframe avisa su alto por postMessage. */
 (function () {
   const ORIGEN = "https://seccionales-ecuador.vistazo.com";
   const EMBED_URL = ORIGEN + "/embed/resultados-home.html";
@@ -992,15 +992,22 @@ function initUltimosVideos() {
   .vz-res__marco,.vz-res__marco iframe{transition:none}
 }`;
 
+  // Devuelve { nodo, despues }: despues=true inserta a continuación del nodo
   function buscarAncla() {
-    // 1) Fila principal del home: va arriba de todo
+    // 1) Después del banner de seccionales
+    const banner = document.querySelector(".banner-seccionales");
+    const portletBanner =
+      banner && (banner.closest(".portlet-boundary") || banner);
+    if (portletBanner) return { nodo: portletBanner, despues: true };
+
+    // 2) Encima de la fila principal del home
     const principal = document.querySelector(
       "#col-55-45-top-one-col-new1, .row.top .bloque-uno",
     );
     const fila = principal && principal.closest(".row");
-    if (fila) return fila;
+    if (fila) return { nodo: fila, despues: false };
 
-    // 2) Respaldo: encima del bloque "Elecciones seccionales"
+    // 3) Encima del bloque "Elecciones seccionales"
     const enlaces = document.querySelectorAll(
       '.titulo-patrocinado a[href*="elecciones-seccionales"], .section-title a[href*="elecciones-seccionales"]',
     );
@@ -1009,7 +1016,7 @@ function initUltimosVideos() {
         a.closest(".titulo-patrocinado") ||
         a.closest(".portlet-boundary") ||
         a.closest(".section-title");
-      if (portlet) return portlet;
+      if (portlet) return { nodo: portlet, despues: false };
     }
     return null;
   }
@@ -1017,7 +1024,7 @@ function initUltimosVideos() {
   function initResultadosEnVivo() {
     if (document.getElementById("vz-res-home")) return;
     const ancla = buscarAncla();
-    if (!ancla || !ancla.parentNode) return;
+    if (!ancla || !ancla.nodo.parentNode) return;
 
     if (!document.getElementById("vz-res-css")) {
       const style = document.createElement("style");
@@ -1039,7 +1046,10 @@ function initUltimosVideos() {
       '<iframe id="vz-res-home" src="' + EMBED_URL + '" title="Resultados en vivo: alcaldías de Quito y Guayaquil" scrolling="no"></iframe>' +
       "</div>";
 
-    ancla.parentNode.insertBefore(bloque, ancla);
+    ancla.nodo.parentNode.insertBefore(
+      bloque,
+      ancla.despues ? ancla.nodo.nextSibling : ancla.nodo,
+    );
 
     const iframe = bloque.querySelector("iframe");
     const listo = () => bloque.classList.add("is-listo");
