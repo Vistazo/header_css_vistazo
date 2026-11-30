@@ -1070,11 +1070,12 @@ function initUltimosVideos() {
     }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initResultadosEnVivo);
-  } else {
-    initResultadosEnVivo();
-  }
+  // DESACTIVADO: para volver a mostrar el bloque, descomentar estas lineas.
+  //   if (document.readyState === "loading") {
+  //     document.addEventListener("DOMContentLoaded", initResultadosEnVivo);
+  //   } else {
+  //     initResultadosEnVivo();
+  //   }
 })();
 
 /* ── Init ── */
