@@ -950,9 +950,10 @@ function initUltimosVideos() {
 })();
 
 /* ── Resultados en vivo (seccionales 2026) ──
-   Inserta el embed de resultados de Quito y Guayaquil justo después del
-   banner .banner-seccionales. Respaldos: encima de la fila principal del home
-   (.row.top) o encima del bloque "Elecciones seccionales".
+   Inserta el embed de resultados de Quito y Guayaquil arriba del home:
+   después del banner .banner-seccionales si existe; si no, como primer
+   elemento de .container.first-container (sobre la apertura). Respaldos:
+   encima de la fila principal (.row.top) o del bloque "Elecciones seccionales".
    El iframe avisa su alto por postMessage. */
 (function () {
   const ORIGEN = "https://seccionales-ecuador.vistazo.com";
@@ -1000,14 +1001,20 @@ function initUltimosVideos() {
       banner && (banner.closest(".portlet-boundary") || banner);
     if (portletBanner) return { nodo: portletBanner, despues: true };
 
-    // 2) Encima de la fila principal del home
+    // 2) Arriba de todo, dentro del primer contenedor (conserva su ancho)
+    const primero = document.querySelector(".container.first-container");
+    if (primero && primero.firstElementChild) {
+      return { nodo: primero.firstElementChild, despues: false };
+    }
+
+    // 3) Encima de la fila principal del home
     const principal = document.querySelector(
       "#col-55-45-top-one-col-new1, .row.top .bloque-uno",
     );
     const fila = principal && principal.closest(".row");
     if (fila) return { nodo: fila, despues: false };
 
-    // 3) Encima del bloque "Elecciones seccionales"
+    // 4) Encima del bloque "Elecciones seccionales"
     const enlaces = document.querySelectorAll(
       '.titulo-patrocinado a[href*="elecciones-seccionales"], .section-title a[href*="elecciones-seccionales"]',
     );
