@@ -1135,3 +1135,540 @@ p u {
         font-size: 26px;
     }
 }
+
+
+/* ═══════════════════════════════════════════
+   CRONOLOGÍA HORIZONTAL
+   La arma detalle.js a partir de los componentes r_cronologia_* del CMS.
+   Todo va acotado a .vtz-cronologia: sin JS el contenido original se ve
+   como texto normal y estas reglas no aplican.
+═══════════════════════════════════════════ */
+.vtz-cronologia {
+    --vtz-crono-red: #e30613;
+    --vtz-crono-red-soft: #fdeef0;
+    --vtz-crono-ink: #111;
+    --vtz-crono-text: #2b2b2b;
+    --vtz-crono-muted: #767676;
+    --vtz-crono-line: #d6d6d6;
+    --vtz-crono-border: #e2e2e2;
+    --vtz-crono-head: #f4f4f4;
+    --vtz-crono-gap: 16px;
+    container: vtz-cronologia / inline-size;
+    position: relative;
+    box-sizing: border-box;
+    clear: both;
+    min-width: 0;
+    max-width: 100%;
+    margin: 36px 0;
+    padding: 0;
+    background: #fff;
+    color: var(--vtz-crono-ink);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.vtz-cronologia__head,
+.vtz-cronologia__controls,
+.vtz-cronologia__dates-scroller,
+.vtz-cronologia__viewport,
+.vtz-cronologia__card,
+.vtz-cronologia__card-head,
+.vtz-cronologia__card-body,
+.vtz-cronologia__foot,
+.vtz-cronologia__arrow,
+.vtz-cronologia__date {
+    box-sizing: border-box;
+}
+
+/* Texto solo para lectores de pantalla */
+.vtz-cronologia .vtz-cronologia__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Encabezado */
+.vtz-cronologia .vtz-cronologia__head {
+    margin: 0 0 20px;
+}
+
+.vtz-cronologia .vtz-cronologia__kicker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 10px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--vtz-crono-red);
+}
+
+.vtz-cronologia .vtz-cronologia__kicker::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 28px;
+    height: 3px;
+    background: var(--vtz-crono-red);
+}
+
+.vtz-cronologia .vtz-cronologia__title {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 24px;
+    font-size: clamp(22px, 4.2cqi, 30px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--vtz-crono-ink);
+    overflow-wrap: break-word;
+}
+
+.vtz-cronologia .vtz-cronologia__intro {
+    margin: 0 0 20px;
+}
+
+/* Controles: flecha · barra de fechas · flecha */
+.vtz-cronologia .vtz-cronologia__controls {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: start;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid var(--vtz-crono-border);
+}
+
+.vtz-cronologia .vtz-cronologia__arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #cfcfcf;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--vtz-crono-ink);
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.vtz-cronologia .vtz-cronologia__arrow svg {
+    display: block;
+}
+
+.vtz-cronologia .vtz-cronologia__arrow:hover {
+    border-color: var(--vtz-crono-red);
+    color: var(--vtz-crono-red);
+}
+
+.vtz-cronologia .vtz-cronologia__arrow[aria-disabled="true"] {
+    border-color: #e8e8e8;
+    background: #fafafa;
+    color: #c2c2c2;
+    cursor: default;
+}
+
+.vtz-cronologia .vtz-cronologia__arrow:focus-visible,
+.vtz-cronologia .vtz-cronologia__date:focus-visible,
+.vtz-cronologia .vtz-cronologia__viewport:focus-visible {
+    outline: 2px solid var(--vtz-crono-red);
+    outline-offset: 3px;
+}
+
+/* Barra de fechas: puntos sobre una línea gris, desplazable si no cabe */
+.vtz-cronologia .vtz-cronologia__dates-scroller {
+    position: relative;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 4px 4px 6px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+}
+
+.vtz-cronologia .vtz-cronologia__dates-scroller::-webkit-scrollbar {
+    display: none;
+}
+
+.vtz-cronologia .vtz-cronologia__dates {
+    position: relative;
+    display: flex;
+    width: max-content;
+    min-width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Línea a la altura del centro de los puntos */
+.vtz-cronologia .vtz-cronologia__dates::before {
+    content: "";
+    position: absolute;
+    top: 13px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--vtz-crono-line);
+}
+
+.vtz-cronologia .vtz-cronologia__date-item {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    flex: 1 0 auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.vtz-cronologia .vtz-cronologia__date-item::before,
+.vtz-cronologia .vtz-cronologia__card::before {
+    content: none;
+}
+
+.vtz-cronologia .vtz-cronologia__date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 72px;
+    max-width: 168px;
+    min-height: 44px;
+    margin: 0;
+    padding: 6px 10px 4px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--vtz-crono-muted);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: break-word;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: color 0.2s ease;
+}
+
+.vtz-cronologia .vtz-cronologia__dot {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    border: 2px solid #bdbdbd;
+    border-radius: 50%;
+    background: #fff;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.vtz-cronologia .vtz-cronologia__date:hover {
+    color: var(--vtz-crono-ink);
+}
+
+.vtz-cronologia .vtz-cronologia__date:hover .vtz-cronologia__dot {
+    border-color: var(--vtz-crono-red);
+}
+
+.vtz-cronologia .vtz-cronologia__date--active,
+.vtz-cronologia .vtz-cronologia__date--active:hover {
+    color: var(--vtz-crono-red);
+}
+
+.vtz-cronologia .vtz-cronologia__date--active .vtz-cronologia__dot {
+    border-color: var(--vtz-crono-red);
+    background: var(--vtz-crono-red);
+    box-shadow: 0 0 0 4px rgba(227, 6, 19, 0.16);
+    transform: scale(1.1);
+}
+
+/* Tarjetas: scroll horizontal nativo con snap */
+.vtz-cronologia .vtz-cronologia__viewport {
+    position: relative;
+    margin-top: 22px;
+    transition: height 0.25s ease;
+    padding: 2px 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.vtz-cronologia .vtz-cronologia__viewport::-webkit-scrollbar {
+    display: none;
+}
+
+/* Cada tarjeta mide lo que su contenido (sin estirarse a la más alta) */
+.vtz-cronologia .vtz-cronologia__track {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--vtz-crono-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.vtz-cronologia .vtz-cronologia__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    scroll-snap-align: start;
+    border: 1px solid var(--vtz-crono-border);
+    border-radius: 8px;
+    background: #fff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Dos tarjetas cuando la columna de la nota tiene espacio */
+@container vtz-cronologia (min-width: 600px) {
+    .vtz-cronologia .vtz-cronologia__card {
+        flex-basis: calc((100% - var(--vtz-crono-gap)) / 2);
+    }
+}
+
+.vtz-cronologia.vtz-cronologia--single .vtz-cronologia__card {
+    flex-basis: 100%;
+}
+
+.vtz-cronologia .vtz-cronologia__card--active {
+    border-color: var(--vtz-crono-red);
+    box-shadow: 0 10px 24px -16px rgba(227, 6, 19, 0.55);
+}
+
+.vtz-cronologia .vtz-cronologia__card-head {
+    position: relative;
+    padding: 18px 56px 16px 20px;
+    border-bottom: 1px solid var(--vtz-crono-border);
+    border-radius: 7px 7px 0 0;
+    background: var(--vtz-crono-head);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.vtz-cronologia .vtz-cronologia__card--active .vtz-cronologia__card-head {
+    border-bottom-color: #f6cfd3;
+    background: var(--vtz-crono-red-soft);
+}
+
+.vtz-cronologia .vtz-cronologia__num {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.1em;
+    color: var(--vtz-crono-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.vtz-cronologia .vtz-cronologia__card--active .vtz-cronologia__num {
+    color: var(--vtz-crono-red);
+}
+
+/* Fecha del evento (h3.r_cronologia_fecha original) */
+.vtz-cronologia .vtz-cronologia__card .vtz-cronologia__card-date {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--vtz-crono-ink);
+    overflow-wrap: break-word;
+}
+
+.vtz-cronologia .vtz-cronologia__card--long-date .vtz-cronologia__card-date {
+    font-size: 21px;
+    line-height: 1.25;
+}
+
+.vtz-cronologia .vtz-cronologia__card--active .vtz-cronologia__card-date {
+    color: var(--vtz-crono-red);
+}
+
+/* Cuerpo: texto siempre legible, sin opacidad ni alturas fijas */
+.vtz-cronologia .vtz-cronologia__card-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 18px 20px 22px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--vtz-crono-text);
+    overflow-wrap: break-word;
+}
+
+.vtz-cronologia .vtz-cronologia__card-body .r_cronologia_titulo {
+    margin: 0 0 10px;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-transform: none;
+    color: var(--vtz-crono-ink);
+}
+
+.vtz-cronologia .vtz-cronologia__card-body p {
+    margin: 0 0 12px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--vtz-crono-text);
+}
+
+.vtz-cronologia .vtz-cronologia__card-body > :last-child,
+.vtz-cronologia .vtz-cronologia__card-body p:last-child {
+    margin-bottom: 0;
+}
+
+.vtz-cronologia .vtz-cronologia__card-body ul,
+.vtz-cronologia .vtz-cronologia__card-body ol {
+    margin: 0 0 12px;
+    padding-left: 20px;
+}
+
+.vtz-cronologia .vtz-cronologia__card-body blockquote {
+    margin: 0 0 12px;
+    padding: 2px 0 2px 14px;
+    border-left: 3px solid var(--vtz-crono-red);
+    font-style: italic;
+}
+
+.vtz-cronologia .vtz-cronologia__card-body figure {
+    margin: 0 0 12px;
+    max-width: 100%;
+}
+
+.vtz-cronologia .vtz-cronologia__card-body figcaption {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--vtz-crono-muted);
+}
+
+/* Multimedia: solo se limita el ancho; los marcos del CMS conservan su proporción */
+.vtz-cronologia .vtz-cronologia__card-body img {
+    max-width: 100%;
+    height: auto;
+}
+
+.vtz-cronologia .vtz-cronologia__card-body video,
+.vtz-cronologia .vtz-cronologia__card-body iframe,
+.vtz-cronologia .vtz-cronologia__card-body embed,
+.vtz-cronologia .vtz-cronologia__card-body object,
+.vtz-cronologia .vtz-cronologia__card-body table {
+    max-width: 100%;
+}
+
+/* Pie: ayuda + contador */
+.vtz-cronologia .vtz-cronologia__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-top: 16px;
+}
+
+.vtz-cronologia .vtz-cronologia__hint {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--vtz-crono-muted);
+}
+
+.vtz-cronologia .vtz-cronologia__counter {
+    margin: 0 0 0 auto;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    color: var(--vtz-crono-red);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Marcador FIN: se oculta solo cuando la cronología se inicializó */
+.vtz-cronologia__fin[hidden],
+.vtz-cronologia .vtz-cronologia__title[hidden] {
+    display: none !important;
+}
+
+/* Contenedores estrechos (columna angosta o móvil) */
+@container vtz-cronologia (max-width: 479px) {
+    .vtz-cronologia .vtz-cronologia__controls {
+        gap: 8px;
+        padding-top: 16px;
+    }
+
+    .vtz-cronologia .vtz-cronologia__date {
+        min-width: 64px;
+        max-width: 132px;
+        padding-left: 6px;
+        padding-right: 6px;
+        font-size: 12px;
+    }
+
+    .vtz-cronologia .vtz-cronologia__card-head {
+        padding: 16px 48px 14px 16px;
+    }
+
+    .vtz-cronologia .vtz-cronologia__card-body {
+        padding: 16px 16px 20px;
+    }
+
+    .vtz-cronologia .vtz-cronologia__card .vtz-cronologia__card-date {
+        font-size: 26px;
+    }
+
+    .vtz-cronologia .vtz-cronologia__card--long-date .vtz-cronologia__card-date {
+        font-size: 19px;
+    }
+
+    .vtz-cronologia .vtz-cronologia__card-body .r_cronologia_titulo {
+        font-size: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vtz-cronologia .vtz-cronologia__arrow,
+    .vtz-cronologia .vtz-cronologia__date,
+    .vtz-cronologia .vtz-cronologia__dot,
+    .vtz-cronologia .vtz-cronologia__card,
+    .vtz-cronologia .vtz-cronologia__card-head,
+    .vtz-cronologia .vtz-cronologia__viewport {
+        transition: none;
+    }
+}
