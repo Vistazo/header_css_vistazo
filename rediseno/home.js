@@ -960,7 +960,9 @@ function initUltimosVideos() {
   const EMBED_URL = ORIGEN + "/embed/resultados-home.html";
 
   const CSS = `
-.vz-res{margin:24px 0 8px;font-family:'Zalando Sans',Arial,sans-serif}
+/* El sitio deja ~70px vacios bajo el menu (#iter-content-wrapper); el margen
+   negativo sube el bloque para que quede a ~28px del menu negro. */
+.vz-res{margin:-42px 0 40px;font-family:'Zalando Sans',Arial,sans-serif}
 .vz-res__top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:relative;
   padding-bottom:15px;margin-bottom:24px;border-bottom:1px solid var(--gray,#d4d4d4)}
 .vz-res__top::after{content:"";position:absolute;left:0;bottom:0;transform:translateY(60%);
@@ -984,7 +986,7 @@ function initUltimosVideos() {
 .vz-res__skel i:nth-child(3){flex:1}
 @keyframes vzResBrillo{0%{background-position:200% 0}100%{background-position:-200% 0}}
 @media (max-width:640px){
-  .vz-res{margin:16px 0 8px}
+  .vz-res{margin:-42px 0 32px}
   .vz-res__marco{border-radius:4px}
   .vz-res__marco:hover{transform:none}
 }
