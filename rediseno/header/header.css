@@ -991,3 +991,6 @@ body {
     display: block;
 }
 
+.text_block2 .text {
+    display: none
+}
