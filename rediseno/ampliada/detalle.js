@@ -922,3 +922,200 @@ setTimeout(() => {
     start();
   }
 })();
+
+
+/* ── Videos de YouTube pegados en la nota: responsive automático ──
+   Los redactores pegan el código de YouTube en el componente HTML del CMS
+   (div.html_text) o en un post del live blog (.r_html_post), con tamaños
+   fijos, estilos en línea o envoltorios propios. Aquí se limpia:
+     - el iframe pierde width/height/style/frameborder y toma la clase .vtz-yt
+       (16:9 a todo el ancho; 9:16 centrado si es un Short)
+     - los divs que solo envuelven al video pierden su style en línea
+     - un src de watch?v=, youtu.be o /shorts/ se pasa a /embed/
+   El iframe no se mueve de lugar (moverlo lo recargaría). No se tocan los
+   reproductores del propio CMS. Reaplicar a mano: window.vtzYoutube.init() */
+(function () {
+  "use strict";
+
+  var SCOPE_SEL = '.text_detail.R_TEXT [itemprop="articleBody"], .r_html_post';
+  // Reproductores del CMS/tema que ya son responsive: no se tocan
+  var SKIP_SEL = ".youtube_video, .r_youtube_post, .art-youtube, .responsive-video, [frame], .multimediaMacroWrapper, .multimedia";
+  // Hasta aquí se sube limpiando envoltorios (estos se conservan intactos)
+  var BOUNDARY_SEL = '[itemprop="articleBody"], .r_html_post, .html_text, .paragraph, ' +
+    ".vtz-cronologia__card-body, .vtz-cronologia__intro, li, td, th, blockquote, figure";
+  var YT_HOST = /(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be)$/i;
+  var ALLOW = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen";
+  var DROP_ATTRS = ["width", "height", "style", "frameborder", "scrolling", "align", "marginwidth", "marginheight", "border", "hspace", "vspace"];
+  var supportsAspect = !!(window.CSS && CSS.supports && CSS.supports("aspect-ratio", "16 / 9"));
+  var observer = null;
+  var pending = null;
+
+  function parseUrl(raw) {
+    if (!raw) return null;
+    try {
+      return new URL(raw.trim().replace(/^\/\//, "https://"), window.location.href);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // "1m30s", "90s" o "90" → segundos
+  function toSeconds(t) {
+    if (!t) return 0;
+    if (/^\d+$/.test(t)) return parseInt(t, 10);
+    var m = String(t).match(/(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?/);
+    if (!m) return 0;
+    return (parseInt(m[1] || 0, 10) * 3600) + (parseInt(m[2] || 0, 10) * 60) + parseInt(m[3] || 0, 10);
+  }
+
+  /* Devuelve { src, vertical } con el src normalizado a /embed/, o null si
+     no es YouTube. Un src que ya es /embed/ se respeta tal cual (con https). */
+  function normalize(raw) {
+    var u = parseUrl(raw);
+    if (!u || !YT_HOST.test(u.hostname)) return null;
+    var path = u.pathname;
+    var vertical = /^\/shorts\//.test(path);
+    var id = null;
+
+    if (/^\/embed\//.test(path)) {
+      u.protocol = "https:";
+      return { src: u.href, vertical: false };
+    }
+    if (/youtu\.be$/i.test(u.hostname)) id = path.split("/")[1];
+    else if (path === "/watch") id = u.searchParams.get("v");
+    else {
+      var m = path.match(/^\/(?:shorts|live|v)\/([^/?#]+)/);
+      if (m) id = m[1];
+    }
+    if (!id || !/^[\w-]{6,}$/.test(id)) return null;
+
+    var params = [];
+    var start = toSeconds(u.searchParams.get("t") || u.searchParams.get("start"));
+    if (start) params.push("start=" + start);
+    var list = u.searchParams.get("list");
+    if (list) params.push("list=" + encodeURIComponent(list));
+    return {
+      src: "https://www.youtube.com/embed/" + id + (params.length ? "?" + params.join("&") : ""),
+      vertical: vertical,
+    };
+  }
+
+  // ¿El elemento contiene solo este hijo (más espacios, comentarios o <br>)?
+  function wrapsOnly(parent, child) {
+    for (var n = parent.firstChild; n; n = n.nextSibling) {
+      if (n === child) continue;
+      if (n.nodeType === 8) continue;
+      if (n.nodeType === 3 && !n.textContent.replace(/ |​/g, "").trim()) continue;
+      if (n.nodeType === 1 && n.tagName === "BR") continue;
+      return false;
+    }
+    return true;
+  }
+
+  function fixHeight(iframe) {
+    // Solo navegadores sin aspect-ratio (Safari < 15): alto calculado a mano
+    var ratio = iframe.classList.contains("vtz-yt--vertical") ? 16 / 9 : 9 / 16;
+    var w = iframe.getBoundingClientRect().width;
+    if (w) iframe.style.setProperty("height", Math.round(w * ratio) + "px", "important");
+  }
+
+  function processIframe(iframe) {
+    if (iframe.hasAttribute("data-vtz-yt")) return;
+    if (iframe.closest(SKIP_SEL)) return;
+
+    var attrSrc = iframe.getAttribute("src");
+    var dataSrc = iframe.getAttribute("data-src");
+    var info = normalize(attrSrc) || normalize(dataSrc);
+    if (!info) return; // no es YouTube
+
+    // Vertical si es un Short o si el código pegado venía más alto que ancho
+    // (solo con medidas en píxeles: width="100%" no dice nada de la proporción)
+    var px = function (v) { return /^\s*\d+(\.\d+)?\s*(px)?\s*$/i.test(v || "") ? parseFloat(v) : 0; };
+    var w = px(iframe.getAttribute("width"));
+    var h = px(iframe.getAttribute("height"));
+    var vertical = info.vertical || (w > 0 && h > 0 && h > w * 1.1);
+
+    DROP_ATTRS.forEach(function (a) { iframe.removeAttribute(a); });
+    if (!iframe.getAttribute("title")) iframe.setAttribute("title", "Video de YouTube");
+    if (!iframe.getAttribute("allow")) iframe.setAttribute("allow", ALLOW);
+    iframe.setAttribute("allowfullscreen", "");
+    // YouTube rechaza (error 153) los embeds que no envían referrer
+    var rp = (iframe.getAttribute("referrerpolicy") || "").toLowerCase();
+    var reload = false;
+    if (rp === "no-referrer" || rp === "same-origin") reload = true; // ya cargó mal
+    if (!rp || reload) iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+
+    // src: se reescribe si venía como enlace (watch, youtu.be, shorts); si solo
+    // cambió la política de referrer, se vuelve a asignar para recargarlo bien
+    var fixedSrc = attrSrc && normalize(attrSrc);
+    if (fixedSrc && fixedSrc.src !== attrSrc) iframe.setAttribute("src", fixedSrc.src);
+    else if (reload && attrSrc) iframe.setAttribute("src", attrSrc);
+    var fixedData = dataSrc && normalize(dataSrc);
+    if (fixedData && fixedData.src !== dataSrc) iframe.setAttribute("data-src", fixedData.src);
+
+    iframe.classList.add("vtz-yt");
+    if (vertical) iframe.classList.add("vtz-yt--vertical");
+
+    // Envoltorios pegados junto con el video: se les quita el style en línea
+    var node = iframe;
+    var parent = node.parentElement;
+    while (parent && !parent.matches(BOUNDARY_SEL) && wrapsOnly(parent, node)) {
+      if (parent.hasAttribute("style")) parent.removeAttribute("style");
+      parent.removeAttribute("width");
+      parent.removeAttribute("height");
+      parent.classList.add("vtz-yt-wrap");
+      node = parent;
+      parent = node.parentElement;
+    }
+
+    iframe.setAttribute("data-vtz-yt", "1");
+    if (!supportsAspect) fixHeight(iframe);
+  }
+
+  function initAll() {
+    document.querySelectorAll(SCOPE_SEL).forEach(function (scope) {
+      scope.querySelectorAll("iframe").forEach(processIframe);
+    });
+  }
+
+  function schedule() {
+    if (pending) return;
+    pending = setTimeout(function () { pending = null; initAll(); }, 60);
+  }
+
+  // Notas del scroll infinito y posts nuevos del live blog
+  function observe() {
+    if (!window.MutationObserver || observer) return;
+    var root = document.getElementById("iter-content-wrapper") || document.body;
+    observer = new MutationObserver(function (records) {
+      for (var r = 0; r < records.length; r++) {
+        var added = records[r].addedNodes;
+        for (var a = 0; a < added.length; a++) {
+          var n = added[a];
+          if (n.nodeType === 1 && (n.tagName === "IFRAME" || n.querySelector("iframe"))) { schedule(); return; }
+        }
+      }
+    });
+    observer.observe(root, { childList: true, subtree: true });
+  }
+
+  function start() {
+    initAll();
+    observe();
+    if (!supportsAspect) {
+      var t = null;
+      window.addEventListener("resize", function () {
+        clearTimeout(t);
+        t = setTimeout(function () { document.querySelectorAll("iframe.vtz-yt").forEach(fixHeight); }, 150);
+      });
+    }
+  }
+
+  window.vtzYoutube = { init: initAll, normalize: normalize };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();

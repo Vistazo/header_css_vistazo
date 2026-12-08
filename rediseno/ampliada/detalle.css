@@ -1672,3 +1672,42 @@ p u {
         transition: none;
     }
 }
+
+
+/* ═══════════════════════════════════════════
+   VIDEOS DE YOUTUBE PEGADOS EN LA NOTA
+   detalle.js limpia el código pegado y marca el iframe con .vtz-yt.
+   16:9 a todo el ancho de la columna; los Shorts, 9:16 centrados.
+═══════════════════════════════════════════ */
+iframe.vtz-yt {
+    display: block;
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: 100%;
+    min-width: 0 !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9;
+    margin: 24px 0;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: #000;
+}
+
+iframe.vtz-yt.vtz-yt--vertical {
+    width: 340px !important;
+    max-width: 100%;
+    aspect-ratio: 9 / 16;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Envoltorios que venían con el código: sin tamaños propios */
+.vtz-yt-wrap {
+    max-width: 100%;
+}
+
+/* Dentro de una tarjeta de cronología el video no necesita margen extra */
+.vtz-cronologia .vtz-cronologia__card-body iframe.vtz-yt {
+    margin: 0 0 12px;
+}
