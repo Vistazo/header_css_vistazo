@@ -553,6 +553,68 @@
     gap: 24px;
 }
 
+/* Enlace "Ver más Expediente V" (lo agrega home.js al pie del bloque) */
+.bg-investigacion .investigacion-lista:has(+ .vz-ver-mas-inv) {
+    padding-bottom: 24px;
+}
+
+.vz-ver-mas-inv {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.vz-ver-mas-inv a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1px solid var(--dark, #111);
+    border-radius: 4px;
+    color: var(--dark, #111);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.vz-ver-mas-inv a svg {
+    transition: transform 0.2s ease;
+}
+
+.vz-ver-mas-inv a:hover,
+.vz-ver-mas-inv a:focus-visible {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+    text-decoration: none;
+}
+
+.vz-ver-mas-inv a:hover svg {
+    transform: translateX(3px);
+}
+
+.vz-ver-mas-inv a:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+    .vz-ver-mas-inv a {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vz-ver-mas-inv a,
+    .vz-ver-mas-inv a svg {
+        transition: none;
+    }
+}
+
 /* BLOQUE ACTUALIDAD */
 
 .bloque-actualidad .media_block {
@@ -985,6 +1047,12 @@
 /* BLOQUE ELECCIONES SECCIONALES
    Va dentro de un wrapper .bloque-eventodelmes, pero debe verse como el
    patrocinado: se anulan la caja gris y la grilla imagen-izquierda. */
+
+/* OCULTO POR AHORA: para volver a mostrar el bloque, borrar esta regla. */
+li.lst-item:has(.bloque-eventodelmes a[href*="elecciones-seccionales"]),
+.bloque-eventodelmes:has(a[href*="elecciones-seccionales"]) {
+    display: none !important;
+}
 
 .bloque-eventodelmes:has(.patrocinado-lista) {
     background: none;

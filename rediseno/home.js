@@ -949,6 +949,35 @@ function initUltimosVideos() {
   }
 })();
 
+/* ── Expediente V: enlace "Ver más" al pie del bloque de investigación ── */
+(function () {
+  const URL_INVESTIGACION = "https://www.vistazo.com/investigacion";
+
+  function initVerMasInvestigacion() {
+    document.querySelectorAll(".bg-investigacion").forEach((bloque) => {
+      if (bloque.querySelector(".vz-ver-mas-inv")) return; // ya agregado
+      const lista = bloque.querySelector(".investigacion-lista");
+      const ancla = lista || bloque.querySelector(".investigacion-principal");
+      if (!ancla) return;
+
+      const pie = document.createElement("div");
+      pie.className = "vz-ver-mas-inv";
+      pie.innerHTML =
+        '<a href="' + URL_INVESTIGACION + '" aria-label="Ver más de Expediente V">' +
+        "<span>Ver más Expediente V</span>" +
+        '<svg width="6" height="10" viewBox="0 0 5 8" fill="none" aria-hidden="true"><path d="M3.06667 3.76917L0 0.702501L0.7025 0L4.47167 3.76917L0.7025 7.53834L0 6.83584L3.06667 3.76917Z" fill="currentColor"/></svg>' +
+        "</a>";
+      ancla.insertAdjacentElement("afterend", pie);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initVerMasInvestigacion);
+  } else {
+    initVerMasInvestigacion();
+  }
+})();
+
 /* ── Init ── */
 setTimeout(() => {
   aperturaRevista();
