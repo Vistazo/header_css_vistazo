@@ -996,7 +996,30 @@ body:has(a.section[href*="/empresas"]) {
         flex-direction: column;
         gap: 22px;
         align-items: flex-start;
-        margin-top: 120px; 
+        margin-top: 8px;
+    }
+
+    /* Nota especial en móvil: el fondo negro sigue el alto real de la
+       cabecera (antes era fijo de 800px y cortaba la foto según el largo
+       del título) y continúa detrás de la foto hasta su borde inferior.
+       El pie de foto queda debajo, sobre blanco. */
+    .nota-especial {
+        position: relative;
+    }
+
+    .nota-especial:before {
+        top: -80px;
+        bottom: -60px;
+        height: auto;
+        left: 50%;
+        width: 100vw;
+        margin-left: -50vw;
+    }
+
+    .R_AUTOR_IMG_REDES_ESPECIALES figure > [frame] {
+        background: #111;
+        box-shadow: 0 0 0 100vmax #111;
+        clip-path: inset(0 -100vmax 0 -100vmax);
     }
 
     .vtz-wsp-card {
