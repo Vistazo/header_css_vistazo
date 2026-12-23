@@ -987,7 +987,7 @@ function initUltimosVideos() {
     escritorio:
       "https://backoffice.bmcodigo.com/uploads/images/4184b7f0-aae0-4f36-8aeb-5338b1e6d764-1797989502710.webp",
     movil:
-      "https://backoffice.bmcodigo.com/uploads/images/b3cf641a-e398-415d-a15c-bf0a9cff51ad-1797989499126.webp",
+      "https://backoffice.bmcodigo.com/uploads/images/37101ea4-87a1-4d3d-9a5c-e98de3e79067-1798064511724.webp",
     alt: "Mantente informado sobre El Niño, las alertas y las medidas de prevención. Mira todo aquí",
   };
 
