@@ -979,7 +979,7 @@ function initUltimosVideos() {
 })();
 
 /* ── Banner superior: Fenómeno de El Niño ──
-   Va arriba del home, antes del bloque de apertura (donde estaba el banner
+   Va arriba de todo el home, pegado al menú (donde estaba el banner
    de seccionales). Imagen ancha en escritorio y otra en móvil. */
 (function () {
   const BANNER = {
@@ -993,8 +993,11 @@ function initUltimosVideos() {
 
   function initBannerSuperior() {
     if (document.querySelector(".vz-banner-top")) return; // ya agregado
-    const apertura = document.querySelector(".bloque-apertura");
-    if (!apertura || !apertura.parentNode) return;
+    // Solo en el home (tiene bloque de apertura). Va como primer hijo del
+    // contenedor principal, que ocupa todo el ancho visible.
+    if (!document.querySelector(".bloque-apertura")) return;
+    const contenedor = document.getElementById("iter-content-wrapper");
+    if (!contenedor) return;
 
     const banner = document.createElement("div");
     banner.className = "vz-banner-top";
@@ -1005,7 +1008,7 @@ function initUltimosVideos() {
       '<img src="' + BANNER.escritorio + '" width="2048" height="160" alt="' + BANNER.alt + '" decoding="async" fetchpriority="high">' +
       "</picture>" +
       "</a>";
-    apertura.parentNode.insertBefore(banner, apertura);
+    contenedor.insertBefore(banner, contenedor.firstChild);
   }
 
   if (document.readyState === "loading") {

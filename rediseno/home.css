@@ -608,10 +608,16 @@
     }
 }
 
-/* Banner superior a todo el ancho (lo agrega home.js antes de .bloque-apertura) */
+/* Banner superior a todo el ancho (lo agrega home.js como primer hijo de
+   #iter-content-wrapper). Con el banner, se quita el margen de 70px del
+   contenedor para que quede pegado al menú. */
+#iter-content-wrapper:has(> .vz-banner-top) {
+    margin-top: 0;
+}
+
 .vz-banner-top {
-    width: 100vw;
-    margin: 0 0 24px calc(50% - 50vw);
+    width: 100%;
+    margin: 0 0 24px;
     line-height: 0;
 }
 
@@ -629,8 +635,11 @@
 }
 
 @media (max-width: 767px) {
+    /* En móvil el contenedor es más angosto que la pantalla: se estira
+       a todo el ancho (en móvil la barra de scroll no ocupa espacio). */
     .vz-banner-top {
-        margin-bottom: 16px;
+        width: 100vw;
+        margin: 0 0 16px calc(50% - 50vw);
     }
 
     .vz-banner-top img {
