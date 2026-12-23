@@ -978,6 +978,43 @@ function initUltimosVideos() {
   }
 })();
 
+/* ── Banner superior: Fenómeno de El Niño ──
+   Va arriba del home, antes del bloque de apertura (donde estaba el banner
+   de seccionales). Imagen ancha en escritorio y otra en móvil. */
+(function () {
+  const BANNER = {
+    url: "https://www.vistazo.com/interactivos/fenomeno-el-nino-lluvias/",
+    escritorio:
+      "https://backoffice.bmcodigo.com/uploads/images/4184b7f0-aae0-4f36-8aeb-5338b1e6d764-1797989502710.webp",
+    movil:
+      "https://backoffice.bmcodigo.com/uploads/images/b3cf641a-e398-415d-a15c-bf0a9cff51ad-1797989499126.webp",
+    alt: "Mantente informado sobre El Niño, las alertas y las medidas de prevención. Mira todo aquí",
+  };
+
+  function initBannerSuperior() {
+    if (document.querySelector(".vz-banner-top")) return; // ya agregado
+    const apertura = document.querySelector(".bloque-apertura");
+    if (!apertura || !apertura.parentNode) return;
+
+    const banner = document.createElement("div");
+    banner.className = "vz-banner-top";
+    banner.innerHTML =
+      '<a href="' + BANNER.url + '">' +
+      "<picture>" +
+      '<source media="(max-width: 767px)" srcset="' + BANNER.movil + '" width="938" height="150">' +
+      '<img src="' + BANNER.escritorio + '" width="2048" height="160" alt="' + BANNER.alt + '" decoding="async" fetchpriority="high">' +
+      "</picture>" +
+      "</a>";
+    apertura.parentNode.insertBefore(banner, apertura);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initBannerSuperior);
+  } else {
+    initBannerSuperior();
+  }
+})();
+
 /* ── Init ── */
 setTimeout(() => {
   aperturaRevista();

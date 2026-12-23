@@ -608,6 +608,36 @@
     }
 }
 
+/* Banner superior a todo el ancho (lo agrega home.js antes de .bloque-apertura) */
+.vz-banner-top {
+    width: 100vw;
+    margin: 0 0 24px calc(50% - 50vw);
+    line-height: 0;
+}
+
+.vz-banner-top a,
+.vz-banner-top picture {
+    display: block;
+}
+
+.vz-banner-top img {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    aspect-ratio: 2048 / 160;
+}
+
+@media (max-width: 767px) {
+    .vz-banner-top {
+        margin-bottom: 16px;
+    }
+
+    .vz-banner-top img {
+        aspect-ratio: 938 / 150;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .vz-ver-mas-inv a,
     .vz-ver-mas-inv a svg {
